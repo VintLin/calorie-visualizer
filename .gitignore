@@ -1,0 +1,6 @@
+.DS_Store
+calorie_data.db
+daily_report.png
+__pycache__/
+*.pyc
+.clawhub/
