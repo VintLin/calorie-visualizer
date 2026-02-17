@@ -9,6 +9,10 @@ Local calorie logging + visual nutrition reporting for OpenClaw.
 - Auto-updated daily report image (weekly bars + monthly line + budget line)
 - `REPORT_IMAGE:` output after each successful log
 
+## Sample report image
+
+![Sample Calorie Report](./docs/sample-report.png)
+
 ## Quick usage
 
 ```bash
