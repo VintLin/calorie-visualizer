@@ -1,2 +1,2 @@
-# No external dependencies required for core functionality (uses Python standard library).
-# If image rendering (non-Mermaid) is added later, dependencies will be listed here.
+html2image>=2.0.4
+Pillow>=10.0.0

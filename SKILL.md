@@ -1,6 +1,6 @@
 ---
 name: calorie-visualizer
-description: AI-powered diet tracking with photo recognition and visual reporting. Track calories, macros, and weight with local SQLite storage and Mermaid visualizations.
+description: 本地热量记录与可视化报告（记录后自动更新并返回图片）
 metadata:
   openclaw:
     emoji: "📊"
@@ -14,72 +14,55 @@ metadata:
 
 # Calorie Visualizer
 
-**Calorie Visualizer** is an AI-powered nutrition tracking engine designed for OpenClaw. It transforms meal photos and natural language descriptions into structured nutritional data and visual reports.
+用于饮食记录与可视化分析的本地技能。
 
-## ✨ Key Features
+## 核心逻辑
 
-- 📸 **Multi-modal Logging** - Send a photo of your meal or describe it in natural language. The AI handles the estimation.
-- 📊 **Visual Trend Reporting** - Generates Mermaid-based charts for calorie trends and macro distribution.
-- 👤 **Smart Profiling** - Automatically calculates your TDEE (Total Daily Energy Expenditure) by reading `USER.md`.
-- 🔄 **Polite Inquiry** - If profile data is missing, the skill gently asks for details until you provide them or opt-out.
-- 🔒 **Privacy First** - All food logs, weight data, and calorie history are stored in a local SQLite database.
-- ⚡ **Zero-Config Goal Setting** - Sets your daily targets automatically based on your physical stats.
+1. 用户发送食物文字或图片（由上层识别热量/蛋白后调用 `add`）。
+2. `add`（或 `add-food` 本地查表）写入 `calorie_data.db`。
+3. 写入成功后自动调用 `visual_renderer.py` 生成最新报告图。
+4. 输出 `REPORT_IMAGE:<path>`，供会话层自动回传图片。
 
-## 🚀 Quick Start
+## 目标热量策略（优先级）
 
-### Log Food by Text
+1. `config.daily_goal`（手动设置）
+2. `USER.md` 推算 TDEE
+3. 若用户明确拒绝提供身体信息：仅记录，不追问
+4. 都不可用时：默认预算由渲染层使用 `2000 kcal`
+
+## CLI 命令
+
 ```bash
-"I had a chicken sandwich for lunch, about 450 calories and 30g protein."
+# 记录一条（直接给热量）
+python3 scripts/calorie_visualizer.py add "食物名" 500 25 [--photo /path/to/image.jpg]
+
+# 记录一条（本地食物库查表）
+python3 scripts/calorie_visualizer.py add-food "赛百味鸡腿排三明治" --multiplier 1.0
+
+# 今日汇总
+python3 scripts/calorie_visualizer.py summary
+
+# 手动生成报告图
+python3 scripts/calorie_visualizer.py report
+
+# 设置配置
+python3 scripts/calorie_visualizer.py config daily_goal 2000
+python3 scripts/calorie_visualizer.py config user_refused_profile True
 ```
 
-### Log Food by Photo
-1. Send a photo of your meal.
-2. The Agent will analyze the photo and use the `add` command with the `--photo` flag.
+## 安装依赖（发布给他人时）
 
-### Check Progress
 ```bash
-"Show me my calorie summary for today."
+cd skills/calorie-visualizer
+python3 -m pip install -r requirements.txt
 ```
 
-### Visual Report
-```bash
-"Generate a visual report of my calorie intake for the last week."
-```
+- Python 库：`html2image`、`Pillow`
+- 在线补全：可选 USDA API（设置 `USDA_API_KEY`）
+- 数据库：SQLite（Python 内置，无需额外安装）
+- 渲染：需要系统可用 Chromium/Chrome（由 html2image 调用）
 
-## 🛠 Project Structure
+## 数据存储
 
-```
-calorie-visualizer/
-├── scripts/
-│   └── calorie_visualizer.py   # Core CLI and logic engine
-├── SKILL.md                    # Skill definition
-├── README.md                   # User documentation
-├── package.json                # Metadata and dependencies
-├── CHANGELOG.md                # Version history
-└── calorie_data.db             # Local SQLite database (auto-generated)
-```
-
-## 🧠 How It Works
-
-1. **Input Parsing**: Accepts natural language or image paths.
-2. **Profile Mapping**: Reads `USER.md` (Height, Weight, Age, Gender) to calculate BMR and TDEE using the Mifflin-St Jeor formula.
-3. **Estimation**: Uses LLM Vision/Knowledge to estimate calories/macros from photos or vague descriptions.
-4. **Persistence**: Stores normalized data in a local SQLite DB.
-5. **Visualization**: Generates Mermaid syntax for trend lines and charts, which are rendered by the OpenClaw agent.
-
-## 📝 Troubleshooting
-
-- **TDEE Calculation Missing**: Ensure `USER.md` contains entries like `身高: 175cm` and `体重: 70kg`.
-- **Photo Recognition Errors**: Ensure the image is clear and the food is the primary subject. Large plates/cutlery help the AI estimate scale.
-- **Database Locked**: Ensure no other process is holding a lock on `calorie_data.db`.
-- **Privacy Mode**: If you want to stop the Agent from asking for profile data, run:
-  `python3 scripts/calorie_visualizer.py config user_refused_profile True`
-
-## 🔒 Privacy & Security
-
-- **Local Storage**: All nutritional data is stored locally on your machine.
-- **No External Sync**: This skill does not automatically sync your data to cloud health services (Apple Health/Google Fit) unless you explicitly add a skill for that purpose.
-- **Redaction**: Avoid including sensitive personal identifiers in food names or photo filenames if you plan to share your logs.
-
-## 📄 License
-MIT
+- `calorie_data.db`（本地 SQLite）
+- 不默认同步到外部服务

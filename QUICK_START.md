@@ -1,42 +1,39 @@
-# Calorie Visualizer - Quick Start 📊
+# Quick Start - Calorie Visualizer
 
-## Setup
-
-The skill is ready. Just send your food details or photos!
-
-## Usage
-
-### Log Food
-```
-"I had lunch: grilled chicken salad, 350 calories, 30g protein"
-```
-Or send a photo directly.
-
-### Check Status
-```
-"How many calories left today?"
-"Show me my report"
-```
-
-## Commands
+## 1) 记录一条饮食
 
 ```bash
-# Add food
-python3 scripts/calorie_visualizer.py add "food" calories protein
-
-# Add photo
-python3 scripts/calorie_visualizer.py add-photo /path/to/image.jpg
-
-# Summary
-python3 scripts/calorie_visualizer.py summary
-
-# Report
-python3 scripts/calorie_visualizer.py report
-
-# Set goal
-python3 scripts/calorie_visualizer.py goal 2000
+python3 scripts/calorie_visualizer.py add "三明治" 450 20
 ```
 
-## Database
+也可直接用本地食物库查表记录（本地优先，未命中可在线补全）：
 
-Data is stored in `calorie_data.db` in the skill folder.
+```bash
+python3 scripts/calorie_visualizer.py add-food "赛百味鸡腿排三明治" --multiplier 1.0
+
+# 仅本地库
+python3 scripts/calorie_visualizer.py add-food "米饭" --offline
+```
+
+成功后会：
+- 写入数据库
+- 自动重算并生成最新报告图
+- 输出 `REPORT_IMAGE:<图片路径>`
+
+## 2) 查看今日汇总
+
+```bash
+python3 scripts/calorie_visualizer.py summary
+```
+
+## 3) 手动生成报告图
+
+```bash
+python3 scripts/calorie_visualizer.py report
+```
+
+## 4) 设置预算热量（可选）
+
+```bash
+python3 scripts/calorie_visualizer.py config daily_goal 2000
+```
