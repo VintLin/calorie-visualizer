@@ -1,45 +1,48 @@
 # Calorie Visualizer 📊
 
-AI-powered diet tracking with photo recognition and visual reporting.
+AI-powered diet tracking with photo recognition and visual reporting for OpenClaw.
+
+## Overview
+
+**Calorie Visualizer** is a personal nutrition assistant that lives in your OpenClaw workspace. It takes the friction out of calorie counting by allowing you to log meals through photos or natural language, providing instant feedback and long-term visual trends.
 
 ## Features
 
-- **Multi-modal Input**: Log food via text or by simply sending a photo.
-- **Visual Reports**: See your progress with beautiful charts (Mermaid support).
-- **Smart Analysis**: Analyze meal photos to estimate nutrition.
-- **Privacy First**: All data stored locally in SQLite.
+- ✅ **Photo-to-Nutrition**: Send a photo, get an estimate. Uses AI vision to identify foods and portions.
+- ✅ **Natural Language Input**: "A latte and a croissant" -> 450 kcal. No searching through databases.
+- ✅ **Automated TDEE**: Integrates with your `USER.md` profile to set realistic daily targets.
+- ✅ **Visual Analytics**: Weekly trend charts and daily progress bars.
+- ✅ **Privacy-Centric**: 100% local SQLite storage. Your data never leaves your machine.
 
 ## Installation
 
-This skill is pre-installed in your workspace.
-
-## Quick Start
-
-### Log by Text
 ```bash
-python scripts/calorie_visualizer.py add "chicken breast" 165 31
+clawhub install VintLin/calorie-visualizer
 ```
 
-### Log by Photo
-```bash
-python scripts/calorie_visualizer.py add-photo /path/to/photo.jpg
-```
+## Setup
 
-### Check Progress
-```bash
-python scripts/calorie_visualizer.py summary
-```
+The skill automatically attempts to read your physical stats from `USER.md`. Ensure your profile includes:
+- Height (e.g., `身高: 175cm`)
+- Weight (e.g., `体重: 70kg`)
+- Age (e.g., `年龄: 28`)
+- Gender (e.g., `性别: 男`)
 
-### Visual Report
-```bash
-python scripts/calorie_visualizer.py report
-```
+## Usage
 
-## Requirements
+### Logging
+- **Text**: `I ate a 500 calorie burger.`
+- **Photo**: Attach an image of your meal to the chat.
 
-- Python 3.7+
-- No external dependencies (standard library only)
+### Commands
+- `summary`: Get today's intake vs goal.
+- `report`: Generate a 7-day trend chart.
+- `weight <lbs>`: Log your current weight.
 
-## Documentation
+## Developer
 
-See `SKILL.md` for full documentation.
+Developed by **VintLin**.
+
+## License
+
+MIT
