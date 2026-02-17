@@ -1,38 +1,38 @@
 # Quick Start - Calorie Visualizer
 
-## 1) 记录一条饮食
+## 1) Add a meal
 
 ```bash
-python3 scripts/calorie_visualizer.py add "三明治" 450 20
+python3 scripts/calorie_visualizer.py add "sandwich" 450 20
 ```
 
-也可直接用本地食物库查表记录（本地优先，未命中可在线补全）：
+You can also use the local food database (local-first, online fallback optional):
 
 ```bash
-python3 scripts/calorie_visualizer.py add-food "赛百味鸡腿排三明治" --multiplier 1.0
+python3 scripts/calorie_visualizer.py add-food "Subway chicken sandwich" --multiplier 1.0
 
-# 仅本地库
-python3 scripts/calorie_visualizer.py add-food "米饭" --offline
+# local only
+python3 scripts/calorie_visualizer.py add-food "rice" --offline
 ```
 
-成功后会：
-- 写入数据库
-- 自动重算并生成最新报告图
-- 输出 `REPORT_IMAGE:<图片路径>`
+After a successful log, the skill will:
+- write data to SQLite
+- regenerate the latest report image
+- print `REPORT_IMAGE:<image_path>`
 
-## 2) 查看今日汇总
+## 2) View daily summary
 
 ```bash
 python3 scripts/calorie_visualizer.py summary
 ```
 
-## 3) 手动生成报告图
+## 3) Regenerate report manually
 
 ```bash
 python3 scripts/calorie_visualizer.py report
 ```
 
-## 4) 设置预算热量（可选）
+## 4) Set a calorie target (optional)
 
 ```bash
 python3 scripts/calorie_visualizer.py config daily_goal 2000

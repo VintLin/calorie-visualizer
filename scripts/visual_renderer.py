@@ -7,7 +7,7 @@ try:
     from html2image import Html2Image
     from PIL import Image
 except Exception:
-    print("[!] 缺少依赖：请先安装 requirements.txt（pip install -r requirements.txt）")
+    print("[!] Missing dependencies: install requirements.txt first (pip install -r requirements.txt)")
     raise
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -222,19 +222,19 @@ body {{ background:#f0f2f5; box-sizing:border-box; font-family:-apple-system,Bli
         <circle stroke="#48bb78" stroke-width="12" stroke-linecap="round" fill="transparent" r="75" cx="85" cy="85" stroke-dasharray="471.2" stroke-dashoffset="{471.2 * (1 - progress_percent / 100)}" />
       </svg>
       <div class="circle-inner-content">
-        <div class="inner-label">饮食摄入</div><div class="inner-value">{int(consumed)}</div><div class="inner-sub">目标 {goal} kcal</div>
+        <div class="inner-label">Diet Intake</div><div class="inner-value">{int(consumed)}</div><div class="inner-sub">Goal {goal} kcal</div>
       </div>
     </div>
     <div class="macro-grid">
-      <div class="macro-item"><div class="macro-label">碳水</div><div class="macro-bar-bg"><div class="macro-bar-fill" style="width:{min(100,(cur_carb/target_carb)*100)}%;background:#63b3ed;"></div></div><div style="font-size:10px;">{int(cur_carb)}g/{int(target_carb)}g</div></div>
-      <div class="macro-item"><div class="macro-label">蛋白质</div><div class="macro-bar-bg"><div class="macro-bar-fill" style="width:{min(100,(protein/target_pro)*100)}%;background:#f6ad55;"></div></div><div style="font-size:10px;">{int(protein)}g/{int(target_pro)}g</div></div>
-      <div class="macro-item"><div class="macro-label">脂肪</div><div class="macro-bar-bg"><div class="macro-bar-fill" style="width:{min(100,(cur_fat/target_fat)*100)}%;background:#fc8181;"></div></div><div style="font-size:10px;">{int(cur_fat)}g/{int(target_fat)}g</div></div>
+      <div class="macro-item"><div class="macro-label">Carbs</div><div class="macro-bar-bg"><div class="macro-bar-fill" style="width:{min(100,(cur_carb/target_carb)*100)}%;background:#63b3ed;"></div></div><div style="font-size:10px;">{int(cur_carb)}g/{int(target_carb)}g</div></div>
+      <div class="macro-item"><div class="macro-label">Protein</div><div class="macro-bar-bg"><div class="macro-bar-fill" style="width:{min(100,(protein/target_pro)*100)}%;background:#f6ad55;"></div></div><div style="font-size:10px;">{int(protein)}g/{int(target_pro)}g</div></div>
+      <div class="macro-item"><div class="macro-label">Fat</div><div class="macro-bar-bg"><div class="macro-bar-fill" style="width:{min(100,(cur_fat/target_fat)*100)}%;background:#fc8181;"></div></div><div style="font-size:10px;">{int(cur_fat)}g/{int(target_fat)}g</div></div>
     </div>
     <div class="food-list">{"".join([f'<div class="food-item"><div class="food-name">{n}</div><div class="food-cal">{k} kcal</div></div>' for n,k in items[:5]])}</div>
   </div>
   <div class="right-panel">
-    <div class="chart-box"><div class="chart-title">周热量摄入 (kcal)</div><div class="chart-content"><div class="week-plot"><div class="goal-line" style="top:{week_goal_y:.1f}px;"><div class="goal-label">BUDGET {goal}</div></div><div class="bar-container">{week_bar_html}</div></div></div></div>
-    <div class="chart-box"><div class="chart-title">月热量趋势 (kcal)</div><div class="chart-content"><div class="month-plot"><div class="goal-line" style="top:{month_goal_y:.1f}px;"></div><div class="month-line-wrap">{month_svg}</div></div></div></div>
+    <div class="chart-box"><div class="chart-title">Weekly Calorie Intake (kcal)</div><div class="chart-content"><div class="week-plot"><div class="goal-line" style="top:{week_goal_y:.1f}px;"><div class="goal-label">BUDGET {goal}</div></div><div class="bar-container">{week_bar_html}</div></div></div></div>
+    <div class="chart-box"><div class="chart-title">Monthly Calorie Trend (kcal)</div><div class="chart-content"><div class="month-plot"><div class="goal-line" style="top:{month_goal_y:.1f}px;"></div><div class="month-line-wrap">{month_svg}</div></div></div></div>
   </div>
 </div></div>
 </body>

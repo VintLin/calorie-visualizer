@@ -1,6 +1,6 @@
 ---
 name: calorie-visualizer
-description: 本地热量记录与可视化报告（记录后自动更新并返回图片）
+description: Local calorie logging and visual reporting (auto-refreshes and returns report image after each log)
 metadata:
   openclaw:
     emoji: "📊"
@@ -14,55 +14,56 @@ metadata:
 
 # Calorie Visualizer
 
-用于饮食记录与可视化分析的本地技能。
+A local skill for meal logging and visual nutrition analysis.
 
-## 核心逻辑
+## Core Flow
 
-1. 用户发送食物文字或图片（由上层识别热量/蛋白后调用 `add`）。
-2. `add`（或 `add-food` 本地查表）写入 `calorie_data.db`。
-3. 写入成功后自动调用 `visual_renderer.py` 生成最新报告图。
-4. 输出 `REPORT_IMAGE:<path>`，供会话层自动回传图片。
+1. User sends meal text/photo (upstream extracts calorie/protein values or calls food-db lookup).
+2. `add` (or `add-food`) writes to `calorie_data.db`.
+3. After write, `visual_renderer.py` generates a fresh report image.
+4. CLI prints `REPORT_IMAGE:<path>` so the chat layer can send the image.
 
-## 目标热量策略（优先级）
+## Daily Goal Priority
 
-1. `config.daily_goal`（手动设置）
-2. `USER.md` 推算 TDEE
-3. 若用户明确拒绝提供身体信息：仅记录，不追问
-4. 都不可用时：默认预算由渲染层使用 `2000 kcal`
+1. `config.daily_goal` (manual override)
+2. TDEE derived from `USER.md`
+3. If user explicitly refuses profile data: logging only, no repeated prompting
+4. Fallback default in renderer: `2000 kcal`
 
-## CLI 命令
+## CLI Commands
 
 ```bash
-# 记录一条（直接给热量）
-python3 scripts/calorie_visualizer.py add "食物名" 500 25 [--photo /path/to/image.jpg]
+# Add a meal with explicit nutrition values
+python3 scripts/calorie_visualizer.py add "food name" 500 25 [--photo /path/to/image.jpg]
 
-# 记录一条（本地食物库查表）
-python3 scripts/calorie_visualizer.py add-food "赛百味鸡腿排三明治" --multiplier 1.0
+# Add from local food database (local-first, online fallback optional)
+python3 scripts/calorie_visualizer.py add-food "Subway chicken sandwich" --multiplier 1.0
+python3 scripts/calorie_visualizer.py add-food "rice" --offline
 
-# 今日汇总
+# Daily summary
 python3 scripts/calorie_visualizer.py summary
 
-# 手动生成报告图
+# Regenerate report image
 python3 scripts/calorie_visualizer.py report
 
-# 设置配置
+# Config
 python3 scripts/calorie_visualizer.py config daily_goal 2000
 python3 scripts/calorie_visualizer.py config user_refused_profile True
 ```
 
-## 安装依赖（发布给他人时）
+## Dependencies
 
 ```bash
 cd skills/calorie-visualizer
 python3 -m pip install -r requirements.txt
 ```
 
-- Python 库：`html2image`、`Pillow`
-- 在线补全：可选 USDA API（设置 `USDA_API_KEY`）
-- 数据库：SQLite（Python 内置，无需额外安装）
-- 渲染：需要系统可用 Chromium/Chrome（由 html2image 调用）
+- Python libs: `html2image`, `Pillow`
+- Online fallback: optional USDA API (`USDA_API_KEY`)
+- Database: SQLite (built into Python)
+- Rendering: requires system Chromium/Chrome (called by html2image)
 
-## 数据存储
+## Storage
 
-- `calorie_data.db`（本地 SQLite）
-- 不默认同步到外部服务
+- `calorie_data.db` (local SQLite)
+- No automatic external sync

@@ -256,11 +256,11 @@ def add_entry(food_name, calories, protein, photo_path=None):
     
     # Show feedback
     target = get_daily_target()
-    print(f"✓ 已记录: {food_name} ({calories} kcal, {protein}g 蛋白质)")
+    print(f"✓ Logged: {food_name} ({calories} kcal, {protein}g protein)")
     
     if target == "ASK_USER":
-        print("\n[!] 提示: 我目前没有你的身体参数（身高/体重/年龄等），无法为你计算每日热量目标。")
-        print("建议在 USER.md 中补充相关信息，或直接告知我。如果你不希望我记录这些信息，请告诉我。")
+        print("\n[!] Missing profile data (height/weight/age/gender). Unable to compute a daily calorie target.")
+        print("Please add details to USER.md, or share them directly. If you prefer not to provide profile data, set user_refused_profile=True.")
     elif isinstance(target, (int, float)):
         summary_today(target)
 
@@ -277,19 +277,19 @@ def add_from_food_database(food_name, multiplier=1.0, photo_path=None, allow_onl
             upsert_food_database_item(online_item)
             item = online_item
             matched_name = online_item.get('name', food_name)
-            print(f"[i] 本地未命中，已在线补全并缓存: {matched_name}")
+            print(f"[i] Local DB miss. Fetched online and cached: {matched_name}")
 
     if not item:
-        print(f"[!] 食物库未命中: {food_name}")
+        print(f"[!] Food not found in local database: {food_name}")
         if not USDA_API_KEY:
-            print("[i] 提示：可设置环境变量 USDA_API_KEY 启用在线补全")
+            print("[i] Tip: set USDA_API_KEY to enable online fallback")
         return
 
     cal = int(round(float(item.get('calories', 0)) * multiplier))
     pro = int(round(float(item.get('protein', 0)) * multiplier))
     add_entry(matched_name, cal, pro, photo_path)
     src = item.get('source', 'food_database')
-    print(f"[i] 来源: {src} | 基准食物: {matched_name} | 倍数: {multiplier}")
+    print(f"[i] Source: {src} | Base item: {matched_name} | Multiplier: {multiplier}")
 
 
 def summary_today(target=None):
@@ -307,20 +307,20 @@ def summary_today(target=None):
     total_cal = row[0] if row[0] else 0
     total_pro = row[1] if row[1] else 0
     
-    print(f"\n--- 今日统计 ({date}) ---")
+    print(f"\n--- Daily Summary ({date}) ---")
     if target and isinstance(target, (int, float)):
         remaining = target - total_cal
         percent = (total_cal / target) * 100
-        print(f"热量: {total_cal:.0f} / {target:.0f} kcal ({percent:.1f}%)")
-        print(f"剩余: {remaining:.0f} kcal")
+        print(f"Calories: {total_cal:.0f} / {target:.0f} kcal ({percent:.1f}%)")
+        print(f"Remaining: {remaining:.0f} kcal")
     else:
-        print(f"今日总计摄入: {total_cal} kcal")
+        print(f"Total intake today: {total_cal} kcal")
     
-    print(f"今日总计蛋白质: {total_pro}g")
+    print(f"Total protein today: {total_pro}g")
 
 def render_report_image():
     if not os.path.exists(VISUAL_RENDERER_PATH):
-        print("[!] visual_renderer.py 不存在，跳过图片生成")
+        print("[!] visual_renderer.py not found, skipping report image generation")
         return None
 
     try:
@@ -346,10 +346,10 @@ def render_report_image():
             print(f"REPORT_IMAGE:{image_path}")
             return image_path
 
-        print("[!] 图片报告生成失败（未找到输出文件）")
+        print("[!] Report image generation failed (output file not found)")
         return None
     except Exception as e:
-        print(f"[!] 图片报告生成异常: {e}")
+        print(f"[!] Report image generation error: {e}")
         return None
 
 
@@ -361,12 +361,12 @@ def generate_report():
     conn.close()
 
     if total_count <= 0:
-        print("尚无数据生成报告。")
+        print("No data available to generate a report.")
         return
 
     image_path = render_report_image()
     if image_path:
-        print("✓ 可视化报告已生成")
+        print("✓ Visual report generated")
 
 
 def main():
@@ -386,7 +386,7 @@ def main():
     add_food_p.add_argument('food')
     add_food_p.add_argument('--multiplier', type=float, default=1.0)
     add_food_p.add_argument('--photo', help='Photo path')
-    add_food_p.add_argument('--offline', action='store_true', help='Only use local database, disable online fallback')
+    add_food_p.add_argument('--offline', action='store_true', help='Use local database only (disable online fallback)')
 
     # Summary
     subparsers.add_parser('summary')
