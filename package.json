@@ -1,7 +1,7 @@
 {
   "name": "calorie-visualizer",
   "version": "1.0.0",
-  "description": "AI-powered diet tracking with photo recognition and visual reporting for OpenClaw. Track calories, macros, and weight with local SQLite storage and Mermaid visualizations.",
+  "description": "Local calorie logging and image-based visual reporting for OpenClaw (auto-refresh report image after each successful log).",
   "main": "scripts/calorie_visualizer.py",
   "scripts": {
     "add": "python3 scripts/calorie_visualizer.py add",
