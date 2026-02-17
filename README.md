@@ -9,6 +9,10 @@
 - 自动更新日报图（周柱状 + 月折线 + 预算线）
 - 每次成功记录后立即返回最新图片路径（`REPORT_IMAGE:`）
 
+## 示例图片
+
+![Calorie Visualizer Sample Report](docs/sample-report.png)
+
 ## 快速用法
 
 ```bash
