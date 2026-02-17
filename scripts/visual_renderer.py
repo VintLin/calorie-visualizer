@@ -63,18 +63,93 @@ def generate_image():
     cur_carb = consumed * 0.45 / 4 
     cur_fat = consumed * 0.25 / 9  
     
-    # Week Chart Data (always show 7 days, including zero-value placeholders)
-    week_map = {d: (v or 0) for d, v in week_rows}
     today_dt = datetime.now()
-    last_7_dates = [(today_dt - timedelta(days=i)).strftime('%Y-%m-%d') for i in range(6, -1, -1)]
-    week_labels = [d[5:] for d in last_7_dates]
-    week_values = [week_map.get(d, 0) for d in last_7_dates]
-    max_week = max(week_values + [goal]) * 1.2 if week_values else goal * 1.2
 
-    # Month Chart Data
-    month_labels = [r[0][-5:] for r in month_rows]
-    month_values = [r[1] for r in month_rows]
-    max_month = max(month_values + [goal]) * 1.2 if month_values else goal * 1.2
+    # Week Chart Data: Sunday as week start (Usage Visualizer style)
+    week_map = {d: (v or 0) for d, v in week_rows}
+    # Python weekday: Mon=0..Sun=6, so Sunday offset = (weekday+1)%7
+    sunday_offset = (today_dt.weekday() + 1) % 7
+    week_start = today_dt - timedelta(days=sunday_offset)
+    week_dates = [(week_start + timedelta(days=i)).strftime('%Y-%m-%d') for i in range(7)]
+    week_labels = [datetime.strptime(d, '%Y-%m-%d').strftime('%m/%d') for d in week_dates]
+    week_values = [week_map.get(d, 0) for d in week_dates]
+    max_week = max(max(week_values), goal, 1) if week_values else max(goal, 1)
+    today_str = today_dt.strftime('%Y-%m-%d')
+
+    # Build week bar chart HTML with day states
+    week_bar_html = ""
+    for d, lbl, val in zip(week_dates, week_labels, week_values):
+        is_today = (d == today_str)
+        is_future = (d > today_str)
+        bar_color = "#48bb78" if is_today else ("#cbd5e1" if is_future else "#48bb78")
+        h_pct = (val / max_week * 100) if max_week > 0 else 0
+        value_text = f"{int(val)}" if not is_future else "-"
+        fill_h = 0 if is_future else h_pct
+        week_bar_html += f'<div class="bar-item"><div style="font-size:10px;color:#64748b;font-weight:700">{value_text}</div><div class="bar-track"><div class="bar-fill" style="height:{fill_h:.1f}%;background:{bar_color};"></div></div><div class="bar-label">{lbl}</div></div>'
+
+    # Month Chart Data: start from day 1 of current month (Usage Visualizer style)
+    month_map = {d: (v or 0) for d, v in month_rows}
+    month_start = today_dt.replace(day=1)
+    days_in_range = (today_dt - month_start).days + 1
+    month_dates = [(month_start + timedelta(days=i)).strftime('%Y-%m-%d') for i in range(days_in_range)]
+    month_labels = [datetime.strptime(d, '%Y-%m-%d').strftime('%m/%d') for d in month_dates]
+    month_values = [month_map.get(d, 0) for d in month_dates]
+    max_month = max(max(month_values), goal, 1) if month_values else max(goal, 1)
+
+    # Build month line SVG
+    svg_w, svg_h = 620, 140
+    if len(month_values) > 1:
+        pts = []
+        for i, v in enumerate(month_values):
+            x = (i / (len(month_values)-1)) * svg_w
+            y = svg_h - (v / max_month * svg_h)
+            pts.append(f"{x:.1f},{y:.1f}")
+        month_line_points = " ".join(pts)
+    else:
+        month_line_points = f"0,{svg_h} {svg_w},{svg_h}"
+
+    # Highlight non-zero days for better visibility
+    month_point_markers = ""
+    if len(month_values) > 1:
+        for i, v in enumerate(month_values):
+            if v > 0:
+                x = (i / (len(month_values)-1)) * svg_w
+                y = svg_h - (v / max_month * svg_h)
+                month_point_markers += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="#16a34a" />'
+
+    # Week plot uses fixed geometry: value row 14px + track 120px + label row 14px
+    week_goal_y = 14 + max(0, min(120, 120 - (goal / max_week * 120)))
+    month_goal_y = max(0, min(140, 140 - (goal / max_month * 140)))
+
+    # Add vertical padding so point markers are never clipped at top/bottom edges
+    marker_r = 3.5
+    svg_pad = marker_r + 1.5
+
+    def _map_y(v):
+        usable_h = max(svg_h - 2 * svg_pad, 1)
+        return svg_pad + (1 - (v / max_month)) * usable_h
+
+    month_points_xy = []
+    if len(month_values) == 1:
+        month_points_xy = [(0, _map_y(month_values[0]))]
+    elif len(month_values) > 1:
+        for i, v in enumerate(month_values):
+            x = (i / (len(month_values)-1)) * svg_w
+            y = _map_y(v)
+            month_points_xy.append((x, y))
+
+    month_line_points = " ".join([f"{x:.1f},{y:.1f}" for x, y in month_points_xy])
+    month_area_points = f"0,{svg_h-svg_pad:.1f} {month_line_points} {svg_w:.1f},{svg_h-svg_pad:.1f}" if month_line_points else ""
+
+    month_point_markers = ""
+    for x, y in month_points_xy:
+        month_point_markers += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{marker_r}" fill="#16a34a" />'
+
+    month_svg = f'''<svg width="100%" height="140" viewBox="0 0 {svg_w} {svg_h}" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;z-index:6;overflow:visible;">
+        <polygon points="{month_area_points}" fill="#22c55e" fill-opacity="0.20" />
+        <polyline points="{month_line_points}" fill="none" stroke="#16a34a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+        {month_point_markers}
+    </svg>'''
 
     html = f"""
     <!DOCTYPE html>
@@ -164,25 +239,68 @@ def generate_image():
             
             .chart-content {{ flex: 1; position: relative; border-left: 2px solid #edf2f7; border-bottom: 2px solid #edf2f7; min-height: 0; }}
             .goal-line {{
-                position: absolute; width: 100%; border-top: 2px dashed #fc8181; z-index: 10;
-                display: flex; align-items: flex-end; justify-content: flex-end;
+                position: absolute;
+                left: 0;
+                right: 0;
+                border-top: 2px dashed #fc8181;
+                z-index: 10;
+                display: flex;
+                justify-content: flex-end;
             }}
-            .goal-label {{ color: #fc8181; font-size: 10px; font-weight: 700; padding-right: 5px; margin-top: -15px; }}
+            .goal-label {{ color: #fc8181; font-size: 10px; font-weight: 700; padding-right: 5px; margin-top: -15px; background: rgba(255,255,255,0.6); }}
+
+            .week-plot {{
+                position: absolute;
+                left: 15px;
+                right: 15px;
+                bottom: 8px;
+                height: 148px;
+            }}
 
             /* Bar Chart (Week) */
             .bar-container {{
-                display: flex; align-items: flex-end; height: 100%; padding: 0 15px; gap: 12px;
+                display: flex; align-items: stretch; height: 100%; gap: 12px;
             }}
-            .bar-item {{ flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }}
-            .bar-fill {{ width: 100%; background: #48bb78; border-radius: 6px 6px 0 0; min-height: 2px; }}
+            .bar-item {{
+                flex: 1;
+                display: grid;
+                grid-template-rows: 14px 120px 14px;
+                align-items: center;
+                justify-items: center;
+                row-gap: 0;
+            }}
+            .bar-track {{
+                width: 72%;
+                height: 120px;
+                background: #e9eef5;
+                border-radius: 6px;
+                position: relative;
+                overflow: hidden;
+            }}
+            .bar-fill {{
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: #48bb78;
+                border-radius: 6px 6px 0 0;
+            }}
             .bar-label {{ font-size: 10px; color: #a0aec0; }}
 
             /* Line Chart (Month) */
-            .line-container {{
-                display: flex; align-items: flex-end; height: 100%; padding: 0 5px; width: 100%; gap: 2px;
+            .month-plot {{
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 2px;
+                height: 140px;
+                z-index: 6;
             }}
-            .dot-item {{ flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; }}
-            .dot {{ width: 4px; height: 4px; background: #4299e1; border-radius: 50%; z-index: 5; }}
+            .month-line-wrap {{
+                position: absolute;
+                inset: 0;
+                z-index: 6;
+            }}
         </style>
     </head>
     <body>
@@ -231,11 +349,13 @@ def generate_image():
                 <div class="chart-box">
                     <div class="chart-title">周热量摄入 (kcal)</div>
                     <div class="chart-content">
-                        <div class="goal-line" style="top: {max(0, 100 - (goal/max_week)*100)}%;">
-                            <div class="goal-label">BUDGET {goal}</div>
-                        </div>
-                        <div class="bar-container">
-                            {"".join([f'<div class="bar-item"><div class="bar-fill" style="height: {(v/max_week)*100}%;"></div><div class="bar-label">{l}</div></div>' for l, v in zip(week_labels, week_values)])}
+                        <div class="week-plot">
+                            <div class="goal-line" style="top: {week_goal_y:.1f}px;">
+                                <div class="goal-label">BUDGET {goal}</div>
+                            </div>
+                            <div class="bar-container">
+                                {week_bar_html}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -243,9 +363,9 @@ def generate_image():
                 <div class="chart-box">
                     <div class="chart-title">月热量趋势 (kcal)</div>
                     <div class="chart-content">
-                        <div class="goal-line" style="top: {max(0, 100 - (goal/max_month)*100)}%;"></div>
-                        <div class="line-container">
-                            {"".join([f'<div class="dot-item"><div class="dot" style="margin-bottom: calc({(v/max_month)*100}% - 2px);"></div></div>' for v in month_values])}
+                        <div class="month-plot">
+                            <div class="goal-line" style="top: {month_goal_y:.1f}px;"></div>
+                            <div class="month-line-wrap">{month_svg}</div>
                         </div>
                     </div>
                 </div>
